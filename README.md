@@ -14,6 +14,22 @@ An enterprise-grade governance engine that implements **Nemawashi** (根回し) 
 
 ---
 
+## What This Project Does & Why It Matters
+
+- **The Problem (Unchecked Autonomous Agent Risk):** Autonomous AI agents (DevOps, SRE, FinOps, Data bots) can hallucinate, misunderstand blast radius, or act on prompt-injected inputs—risking unilateral production outages, runaway GPU/cloud spend, dropped databases, or wide-open `0.0.0.0/0` security groups.
+- **The Solution (Automated Nemawashi 根回し Pre-Execution Boardroom):** `nemawashi-governance-engine` acts as a zero-trust, deterministic-first pre-execution gatekeeper. Before any high-stakes infrastructure, financial, or security mutation executes, every proposal must pass deterministic policy rules (`EnterpriseRulesConfig`), clear a sequential 4-stakeholder + Consensus Arbiter deliberation circle (**Security Guardian**, **Compliance Arbiter**, **FinOps Arbiter**, **SRE Sentinel**, and **Consensus Arbiter**) exchanging frozen `StructuredAgentVote` contracts on a LangGraph `StateGraph`, pass bounded cost/revision checks or cryptographic Human-in-the-Loop (`POST /resume`) sign-off, and record a tamper-evident SHA-256 hash-chained audit entry.
+
+### Real-World Enterprise Use Cases
+
+| Use Case | Governance Risk Addressed | How Nemawashi Enforces Control |
+|---|---|---|
+| **1. Autonomous Cloud & Kubernetes Operations** | Risky instance terminations, unapproved region failovers, or wide-open `0.0.0.0/0` firewall rules. | Deterministic `policy_precheck_node` blocks prohibited actions/targets immediately; `SRESentinelAgent` enforces canary & rollback guardrails. |
+| **2. Automated FinOps & Cost Optimization** | Runaway GPU/compute scaling proposals exceeding monthly team budgets. | `FinOpsArbiterAgent` flags budget overruns (`MITIGATE`), routing to `CostOptimizationAgent` to propose right-sized/spot alternatives before re-evaluation. |
+| **3. Database & Schema Migrations** | Destructive DDL changes (`DROP`/`TRUNCATE`) without verified backups or compliance review. | `ComplianceArbiterAgent` and `SRESentinelAgent` require backup/rollback parameters and escalate high-blast-radius changes for human sign-off. |
+| **4. IAM & Zero-Trust Security Changes** | Wildcard permissions, privilege escalation, or secret exposure in infrastructure changes. | `SecurityGuardianAgent` vetoes or flags privileged mutations, escalating via `_state_hmac` to cryptographic `POST /resume` security reviewers. |
+
+---
+
 ## Executive Summary & Verified Engineering Scorecard (`v1.1.0` / `v1.3.1` Governance Standard)
 
 In enterprise Japanese leadership, *Nemawashi* (根回し) refers to laying groundwork, building informal alignment, and establishing cross-functional consensus prior to executing a high-stakes initiative. Applied to autonomous agent swarms (DevOps, SRE, FinOps, Data Bots), **Nemawashi enforces zero unilateral action**:

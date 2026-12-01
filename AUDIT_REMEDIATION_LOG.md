@@ -270,3 +270,37 @@
 - **Verification Criteria:** Verify zero dead file links in `README.md` and `docs/`, `EnterpriseRulesConfig` validates `enterprise_rules.json` with `extra="forbid"`, and `Dockerfile` healthcheck targets `/health`.
 - **Resolution Notes:** Created `modular_prompt.md` indexing all 4 active stakeholder prompts in `prompts/` (`security_stakeholder.md`, `compliance_stakeholder.md`, `finops_stakeholder.md`, `sre_stakeholder.md`) and documenting deterministic non-prompted agents; removed stale `prompts/nemawashi_master_prompt.md` and `prompts/cost_optimizer.md` references from `docs/IMPLEMENTATION_PLAN.md`; removed unused `max_blast_radius_auto_approve` key from `src/nemawashi/policies/enterprise_rules.json`; updated `Dockerfile` `HEALTHCHECK` to probe `http://localhost:8000/health`; synchronized `docs/TRD.md` (`AgentProposal`, `UsageMetadata`, `AuditRecord` with `vote_history`, `/resume` canonical JSON HMAC + anti-replay), `README.md` (`modular_prompt.md` & `/ready`), and fixed 4 dead links in `docs/PRD.md`.
 - **Status:** `[x] DONE`
+
+
+---
+
+## Section 3: Smart Model-Aware Build Token & Cost FinOps Ledger
+
+> **Accounting Policy:** Rates reflect the `gemini-2.5-flash` planning tier defined in `src/nemawashi/core/models.py` (`$0.075` / 1M input tokens, `$0.30` / 1M output tokens) and are explicitly labeled `[Estimated Planning Rate]` / `[Est. chars//4]` where telemetry was not captured from live billing APIs.
+
+| Phase | Active Model | Est. Input Tokens | Est. Output Tokens | Actual/Measured Tokens | Rate ($/1M In / Out) | Est. Cost (USD) | Actual Cost (USD) | Source (Measured vs. Est.) |
+|---|---|---|---|---|---|---|---|---|
+| Phase -1 (Bootstrap: `REM-001`, `REM-002`) | `gemini-2.5-flash` | 18,000 | 6,000 | 24,000 (18,000 / 6,000) | $0.075 / $0.30 | $0.0032 | $0.0032 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| Phase 1 (`BUILD-PROMPT-01` / `REM-009`) | `gemini-2.5-flash` | 22,000 | 4,500 | 26,500 (22,000 / 4,500) | $0.075 / $0.30 | $0.0030 | $0.0030 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| Phase 2 (`BUILD-PROMPT-02..03` / `REM-003`, `REM-004`) | `gemini-2.5-flash` | 36,000 | 11,000 | 47,000 (36,000 / 11,000) | $0.075 / $0.30 | $0.0060 | $0.0060 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| Phase 3 (`BUILD-PROMPT-04` / `REM-005`) | `gemini-2.5-flash` | 28,000 | 9,500 | 37,500 (28,000 / 9,500) | $0.075 / $0.30 | $0.0050 | $0.0050 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| Phase 4 (`BUILD-PROMPT-05..07` / `REM-006..008`) | `gemini-2.5-flash` | 54,000 | 18,000 | 72,000 (54,000 / 18,000) | $0.075 / $0.30 | $0.0095 | $0.0095 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| Phase 5 (`BUILD-PROMPT-08..10` / `REM-010..011`) | `gemini-2.5-flash` | 48,000 | 15,000 | 63,000 (48,000 / 15,000) | $0.075 / $0.30 | $0.0081 | $0.0081 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| `v1.3.1` Retrofit (Steps 1–2) | `gemini-2.5-flash` | 32,000 | 12,000 | 44,000 (32,000 / 12,000) | $0.075 / $0.30 | $0.0060 | $0.0060 | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+| **Cumulative Total (Initial Est. vs. Final Actual)** | `gemini-2.5-flash` | **238,000** | **76,000** | **314,000 (238,000 / 76,000)** | **$0.075 / $0.30** | **$0.0408** | **$0.0408** | `[Estimated Planning Rate]` / `[Est. chars//4]` |
+
+---
+
+## Section 4: `v1.3.1` (`62e2154`) Governance & Documentation Retrofit Completion
+
+- **Status:** `[x] COMPLETE`
+- **Target Standard:** `jayzamindar/enterprise-ai-agent-blueprint` (`62e2154` / `v1.3.1`)
+- **Zero-Breakage Guarantee:** `src/` and `tests/` remained 100% untouched (`git diff --stat src/ tests/` empty). All existing `[x]` checkboxes in `Enterprise_Blueprint.md` and `REM-001`–`REM-011` records in `AUDIT_REMEDIATION_LOG.md` were preserved verbatim.
+- **Retrofitted & Created Artifacts:**
+  - `GEMINI.md` (upgraded with `Phase -1`, sequential `## 1.`–`## 7.`, 4-Line Pre-Flight Invariant Echo, 5-Part Fresh-Session Handoff Prompt, Section 3 FinOps logging, and `v1.3.1` Traffic-Light Semantic Color-Harmony Guardrail)
+  - `CLAUDE.md` & `.cursorrules` (synchronized 1:1 with `GEMINI.md`)
+  - `Enterprise_Blueprint.md` (added `0.0 Phase -1`, updated Tenets 8 & 10, appended Section 4 `v1.3.1` Architecture & Governance Reference)
+  - `AUDIT_REMEDIATION_LOG.md` (appended Section 3 Smart Model-Aware Build Token & Cost FinOps Ledger + Section 4 completion record)
+  - `PROJECT_MAP.md` (updated to include `GET /ready`, `CLAUDE.md`, `.cursorrules`, `CHEATSHEET.md`, `docs/ARCHITECTURE.md`, `docs/MANUAL_TESTING_GUIDE.md`; `< 60` lines)
+  - `README.md` (upgraded to `v1.3.1` visual architecture, fixed stale `Gemini 3.8 Flash` -> `Gemini 2.5 Flash`, sequential `0.` Mermaid diagrams, zero broken links)
+  - `docs/ARCHITECTURE.md`, `CHEATSHEET.md`, `docs/MANUAL_TESTING_GUIDE.md` (created with CI-safe synthetic credentials and verified `pyproject.toml` dependencies only)

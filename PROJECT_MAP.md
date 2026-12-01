@@ -3,21 +3,19 @@
 > Compact architectural index (~60 lines) mapping every verified directory, module, test file, and governance document to its single-line responsibility.
 
 ## Root Governance & Configuration
-- `GEMINI.md` — Nemawashi Enterprise Master Handbook (invariants, stack, coding & handover rules).
-- `Enterprise_Blueprint.md` — Master production blueprint, 10 DoD tenets, and phased remediation roadmap.
-- `AUDIT_REMEDIATION_LOG.md` — Sequential forensic remediation tickets (`REM-001` through `REM-011`).
+- `GEMINI.md`, `CLAUDE.md`, `.cursorrules` — Synchronized `v1.3.1` Enterprise Master Handbooks (invariants, stack, & handover rules).
+- `Enterprise_Blueprint.md` — Master production blueprint, 10 DoD tenets, phased roadmap, & `v1.3.1` architecture reference.
+- `AUDIT_REMEDIATION_LOG.md` — Sequential forensic remediation tickets (`REM-001`–`REM-011`) & Section 3 FinOps ledger.
 - `BUILD_PROMPTS.md` — 10 ordered, self-contained build prompts (`BUILD-PROMPT-01` to `BUILD-PROMPT-10`).
-- `PROJECT_MAP.md` — Repository file-to-responsibility index (this file).
+- `PROJECT_MAP.md`, `CHEATSHEET.md` — Repository file-to-responsibility index (<60 lines) & operator quick-reference.
 - `modular_prompt.md` — Centralized prompt registry indexing all modular prompts in `prompts/`.
-- `pyproject.toml` — PEP 517/621 package metadata, dependencies, and pytest configuration.
-- `requirements.txt` — Core and development Python dependency list.
-- `Dockerfile`, `docker-compose.yml`, & `docker-compose.prod.yml` — Non-root (`UID 10001`) `python:3.12-slim` container, local compose stack, and hardened production override (`2048m` limit).
-- `.github/workflows/ci.yml` — GitHub Actions CI pipeline (offline pytest + Docker build verify).
-- `.env.example` — Template of runtime environment variables (`GEMINI_API_KEY`, `NEMAWASHI_*`).
+- `pyproject.toml`, `requirements.txt` — PEP 517/621 package metadata, dependencies, and pytest/ruff/mypy configuration.
+- `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml` — Non-root (`UID 10001`) `python:3.12-slim` container & compose stack.
+- `.github/workflows/ci.yml`, `.env.example` — GitHub Actions CI pipeline & runtime environment template.
 
 ## Source Package (`src/nemawashi/`)
 - `src/nemawashi/__init__.py` — Package version and root exports.
-- `src/nemawashi/main.py` — FastAPI ingress gateway (`/health`, `/resume` HMAC gate) & Rich CLI demo.
+- `src/nemawashi/main.py` — FastAPI ingress gateway (`/health`, `GET /ready`, `/resume` HMAC gate, 10MB cap) & Rich CLI demo.
 - `src/nemawashi/core/models.py` — Pydantic v2 contracts (`StructuredAgentVote`, `AgentProposal`, `Resolution`, `AuditRecord`, `UsageMetadata`, `ModelPricing`).
 - `src/nemawashi/core/state.py` — `NemawashiState` TypedDict and monomorphic reducers (`append_vote`, `append_ledger_record`, `accumulate_tokens`, `accumulate_costs`).
 - `src/nemawashi/core/graph.py` — LangGraph `StateGraph` topology, routing functions, and HITL state serialization.
@@ -54,6 +52,6 @@
 - `tests/test_state_reducers.py` — `append_vote` monomorphic reducer and deep-copy tests.
 
 ## Documentation (`docs/`)
-- `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `docs/IMPLEMENTATION_PLAN.md` — Core system specifications.
-- `docs/DEPLOYMENT_AWS.md`, `docs/DEPLOYMENT_AZURE.md`, `docs/PRODUCTION_READINESS_REPORT.md`, `docs/Repo_Baseline_AuditReport.md`, `docs/PROMPT.md` — Multi-cloud deployment & audit reports.
-- `docs/adr/ADR-001`..`ADR-006` — Architecture Decision Records.
+- `docs/ARCHITECTURE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `docs/IMPLEMENTATION_PLAN.md` — Architecture & core specs.
+- `docs/MANUAL_TESTING_GUIDE.md`, `docs/DEPLOYMENT_AWS.md`, `docs/DEPLOYMENT_AZURE.md`, `docs/PRODUCTION_READINESS_REPORT.md` — Testing & cloud guides.
+- `docs/Repo_Baseline_AuditReport.md`, `docs/PROMPT.md`, `docs/adr/ADR-001`..`ADR-006` — Baseline audit & ADRs.

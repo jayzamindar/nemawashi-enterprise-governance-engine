@@ -52,25 +52,29 @@ Every module and remediation ticket in `nemawashi-governance-engine` must satisf
    - Per-operation `filelock.FileLock(timeout=10.0)` MUST wrap ledger commits, cache mutations, and HITL `resume_proposal` load-commit-unlink transitions.
    - All runtime paths (`NEMAWASHI_AUDIT_LOG_DIR`, `NEMAWASHI_CACHE_DIR`, `NEMAWASHI_STATE_DIR`) MUST resolve dynamically from environment variables.
 
-8. **Resource Ceilings, 10MB Payload Defense & Cache/Ledger Quotas:**
+8. **Resource Ceilings, 10MB Payload Defense, FinOps Ledger & Cache/Ledger Quotas:**
    - FastAPI gateway MUST enforce a strict **10MB (10,485,760 bytes)** incoming body limit (fast-path `Content-Length` + streaming chunk byte counter returning HTTP 413) and reuse a singleton `NemawashiEngine`.
    - `SemanticProposalCache` MUST use deterministic `hashlib.sha256` embeddings (never Python `hash()`) and prune expired (>24h) entries.
    - JSONL audit logs MUST enforce rotation and retention quotas (`AUDIT_LOG_MAX_SIZE_MB=500`, `AUDIT_LOG_MAX_RETENTION_DAYS=30`).
+   - Every build phase or retrofit step MUST log estimated/measured tokens and USD costs in **Section 3 of `AUDIT_REMEDIATION_LOG.md`** with an accurate `Cumulative Total` row.
 
 9. **Anti-Test-Cheating, `pytest-timeout` & CI/CD Quality Gates:**
    - `pyproject.toml` MUST enforce `pytest-timeout` (`timeout = 15`, `timeout_method = "thread"`), `ruff`, `mypy`, and `pytest-cov` ($\ge 90\%$ coverage gate).
    - Zero test tampering (no skipped/weakened tests, no self-mocking of internal guardrails). Mocks are restricted to external network/LLM boundaries.
    - **Auto-Commit & Fail-Closed Verification Gate:** Every `BUILD-PROMPT-XX` execution MUST pass 100% of `pytest` and active `ruff`/`mypy`/coverage gates before staging explicit files (`git add <explicit_files>`, never `git add -A`) and committing with the `REM-XXX` ticket ID; any failure MUST block `git commit` and emit `🚨 GATE FAILURE — HUMAN REVIEW REQUIRED` with the exact error trace.
 
-10. **Cross-Document Synchronization & Zero-Drift Governance:**
-    - `README.md`, `PROJECT_MAP.md`, `modular_prompt.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DEPLOYMENT_AWS.md`, `docs/DEPLOYMENT_AZURE.md`, `Dockerfile`, `docker-compose.yml`, and `docker-compose.prod.yml` MUST remain 100% synchronized with the shipped codebase, with zero dead links or `TODO`/`TBD` placeholders.
+10. **Cross-Document Synchronization, Handover & Zero-Drift Governance (`v1.3.1`):**
+    - `GEMINI.md`, `CLAUDE.md`, `.cursorrules`, `README.md`, `PROJECT_MAP.md`, `modular_prompt.md`, `CHEATSHEET.md`, `docs/ARCHITECTURE.md`, `docs/MANUAL_TESTING_GUIDE.md`, `docs/TRD.md`, `docs/PRD.md`, `docs/URD.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DEPLOYMENT_AWS.md`, `docs/DEPLOYMENT_AZURE.md`, `Dockerfile`, `docker-compose.yml`, and `docker-compose.prod.yml` MUST remain 100% synchronized with the shipped codebase, with zero dead links or `TODO`/`TBD` placeholders.
     - `README.md` MUST serve as a **100% hyperlinked Master Navigation Hub** with clickable relative Markdown links (`[Title](path/to/file.md)`) for every governance, specification, audit, deployment, container/CI, and ADR document in the repository.
+    - Every coding/audit response MUST open with the **4-Line Pre-Flight Invariant Echo** and conclude handoffs with the **5-Part Fresh-Session Handoff Prompt** (alongside the 5-Line Session Handover Block).
+    - All Mermaid diagrams and status badges MUST obey the **`v1.3.1` Traffic-Light Semantic Color-Harmony Guardrail** (`#1b5e20` Green, `#b26a00` Amber, `#c62828` Red, `#4a0007` Dark Crimson; `#1b5e20` / `#0d47a1` / `#e65100` / `#b71c1c` for numeric/policy tiers).
 
 ---
 
 ## 2. Phase-by-Phase Production & Remediation Roadmap
 
 ### Phase 0: Governance, Constitution & Playbook Foundation
+- [x] **0.0 Phase -1: Hard-Gated Interactive Architect PLAN Mode & Domain Bootstrapper (Mandatory First Action):** Establish and verify the 5 foundational governance artifacts (`GEMINI.md` synced with `CLAUDE.md`/`.cursorrules`, `Enterprise_Blueprint.md`, `AUDIT_REMEDIATION_LOG.md`, `PROJECT_MAP.md`, `BUILD_PROMPTS.md`) with an explicit `"APPROVED"` stop gate prior to implementation (completed for `nemawashi-governance-engine`).
 - [x] **0.1 Forensic Audit & Remediation Log:** Author `AUDIT_REMEDIATION_LOG.md` mapping all security, schema, orchestration, and drift findings to sequential `REM-XXX` tickets.
 - [x] **0.2 Master Blueprint Creation (`REM-001`):** Finalize `Enterprise_Blueprint.md` tailored to `Nemawashi-Governance-Engine`.
 - [x] **0.3 Constitution Synchronization (`REM-002`):** Upgrade `GEMINI.md` with `[PROJECT_CONFIGURATION]`, UTF-8 I/O, anti-test-cheating, circuit breakers, OpenAPI 3.0 sanitization, and 3-strike handover rules.
@@ -116,3 +120,62 @@ docker compose --profile test run --rm test
 docker compose build gateway && docker compose up -d gateway
 docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
 ```
+
+
+---
+
+## 4. Blueprint Standard `62e2154` (`v1.3.1`) Architecture & Governance Reference
+
+### 4.1 Verified `pyproject.toml` Dependency Inventory
+All runtime and verification tooling in `nemawashi-governance-engine` is strictly bounded to the verified dependencies in `pyproject.toml`:
+- **Runtime Dependencies:**
+  - `langgraph>=0.2.0` — Stateful multi-agent `StateGraph` orchestration with `Annotated` monomorphic reducers.
+  - `google-genai>=0.1.0` — Official Gemini SDK with native `response_schema` constrained decoding (`max_output_tokens=8192`).
+  - `pydantic>=2.0.0` — Frozen strict (`extra="forbid", frozen=True`) inter-agent, policy, ledger, and gateway contracts.
+  - `rich>=13.7.0` — Structured terminal UI and local CLI governance demo output.
+  - `fastapi>=0.110.0` — Async non-blocking HTTP ingress gateway (`/health`, `/ready`, `/resume`) with 10MB body-size middleware.
+  - `uvicorn>=0.28.0` — ASGI server serving `nemawashi.main:app` on port `8000`.
+  - `filelock>=3.16.0` — Cross-platform POSIX/Windows per-operation `FileLock` for JSONL ledger, semantic cache, and HITL state files.
+  - `python-dotenv>=1.0.0` — Environment configuration loading (`GEMINI_API_KEY`, `GEMINI_MODEL_NAME`, `NEMAWASHI_*`).
+  - `pyyaml>=6.0.0` — YAML configuration and deployment/CI manifest support.
+  - `pytest>=8.0.0` — Core test runner.
+- **Development & CI Verification Dependencies (`[project.optional-dependencies].dev`):**
+  - `pytest-asyncio>=0.23.0`, `pytest-timeout>=2.3.0` (`timeout = 15`, `timeout_method = "thread"`), `pytest-cov>=5.0.0` (`--cov-fail-under=90`), `ruff>=0.4.0`, `mypy>=1.8.0`.
+
+### 4.2 Exact LangGraph System Architecture Flow
+The compiled `build_nemawashi_graph()` in `src/nemawashi/core/graph.py` enforces the following deterministic topology:
+
+```text
+START
+  └─> intake_proposal_node
+        └─> policy_precheck_node
+              ├─[policy fail]──────────────────────────────────────────────> immediate_policy_veto_node ──> commit_chained_audit_ledger_node ──> END
+              ├─[round > 1]────────────────────────────────────────────────> security_stakeholder_node
+              └─[round == 1 & policy pass]─> semantic_cache_check_node
+                    ├─[cache hit]──────────────────────────────────────────> commit_chained_audit_ledger_node ──> END
+                    └─[cache miss]─> security_stakeholder_node
+                                       └─> compliance_stakeholder_node
+                                             └─> finops_stakeholder_node
+                                                   └─> reliability_stakeholder_node
+                                                         └─> arbiter_synthesis_node
+                                                               └─(consensus_router)
+                                                                     ├─[watchdog / CONSENSUS_VETO]──> immediate_policy_veto_node ──> commit_chained_audit_ledger_node ──> END
+                                                                     ├─[FinOps budget/cost MITIGATE]─> cost_optimization_agent_node ──> deliberation_revision_node ──> policy_precheck_node
+                                                                     ├─[CONDITIONAL_ALIGNMENT & revision]─> deliberation_revision_node ──> policy_precheck_node
+                                                                     ├─[HUMAN_IN_THE_LOOP_ESCALATION]─> interactive_human_gatekeeper_node
+                                                                     │     ├─[suspended_for_hitl]──> END (awaiting POST /resume)
+                                                                     │     └─[decided]─────────────> commit_chained_audit_ledger_node ──> END
+                                                                     └─[CONSENSUS_APPROVE / aligned]─> commit_chained_audit_ledger_node ──> END
+```
+
+### 4.3 Exact 5 Governance & Routing Tiers
+1. **Tier 1 — Policy Pre-Check & Fail-Closed VETO (`policy_precheck_node` -> `immediate_policy_veto_node`):**
+   - Evaluates `enterprise_rules.json` via `EnterpriseRulesConfig` with Unicode NFKC + `casefold()` normalization prior to any LLM call. Missing or invalid catalogs fail closed (`CatalogNotFoundError` / `CATALOG_MISSING_OR_CORRUPT`) and route directly to `immediate_policy_veto_node` -> `commit_chained_audit_ledger_node`.
+2. **Tier 2 — Pre-Circle Semantic Cache Fast-Path (`semantic_cache_check_node` -> `cache_routing`):**
+   - On `current_round == 1` after policy pass, checks `SemanticProposalCache` (deterministic `hashlib.sha256` embeddings, 24h TTL, `FileLock`, rules-hash bound). Cache hits bypass LLM deliberation and route straight to `commit_chained_audit_ledger_node`; `current_round > 1` bypasses the cache.
+3. **Tier 3 — Sequential Multi-Agent Consensus Circle (`security` -> `compliance` -> `finops` -> `reliability` -> `arbiter_synthesis_node`):**
+   - Each stakeholder executes via Gemini (`GEMINI_MODEL_NAME`, sanitized `response_schema`, `<untrusted_proposal_data>` isolation, token/cost circuit breakers) with deterministic offline fallback, emitting only frozen `StructuredAgentVote` objects into `Annotated` reducers before `ConsensusArbiterAgent.synthesize` produces a `Resolution`.
+4. **Tier 4 — Bounded Self-Healing & Cost Optimization Loop (`consensus_router` -> `cost_optimization_agent_node` / `deliberation_revision_node`):**
+   - `consensus_router` evaluates `current_round > max_rounds` first (watchdog VETO). Otherwise dispatches FinOps budget/cost `MITIGATE` proposals to `cost_optimization_agent_node` (using immutable `model_copy`) or `CONDITIONAL_ALIGNMENT` revisions to `deliberation_revision_node`, which resets round-scoped `stakeholder_votes`/`stakeholder_map` to `{}` and loops back through `policy_precheck_node`.
+5. **Tier 5 — Asynchronous HITL Gatekeeper & SHA-256 JSONL Ledger (`interactive_human_gatekeeper_node` -> `commit_chained_audit_ledger_node`):**
+   - `HUMAN_IN_THE_LOOP_ESCALATION` persists canonical-JSON `_state_hmac`-sealed checkpoints to `NEMAWASHI_STATE_DIR` and suspends cleanly to `END` until `POST /resume` (canonical JSON HMAC-SHA256 + `<= 300s` TTL + nonce replay protection + per-`proposal_id` `FileLock`) resumes into `interactive_human_gatekeeper_node` -> `commit_chained_audit_ledger_node` (per-operation `FileLock`, SHA-256 hash chain, `vote_history` lineage, 500MB/30-day rotation).
